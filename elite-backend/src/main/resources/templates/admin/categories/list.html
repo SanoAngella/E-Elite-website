@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Categories - Elite Medical Admin</title>
+    <link rel="stylesheet" th:href="@{/css/admin.css}">
+</head>
+<body>
+<div th:replace="~{admin/fragments/nav :: nav}"></div>
+
+<div class="container">
+    <div class="alert alert-success" th:if="${successMessage}" th:text="${successMessage}"></div>
+
+    <div class="page-header">
+        <h1>Categories</h1>
+        <a class="btn" th:href="@{/admin/categories/new}">+ New category</a>
+    </div>
+
+    <div class="card">
+        <table>
+            <thead>
+            <tr>
+                <th>Name</th>
+                <th>Slug</th>
+                <th>Description</th>
+                <th></th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="category : ${categories}">
+                <td th:text="${category.name}">Category name</td>
+                <td th:text="${category.slug}">category-slug</td>
+                <td th:text="${category.description}">Description</td>
+                <td>
+                    <a class="btn btn-small" th:href="@{/admin/categories/{id}/edit(id=${category.id})}">Edit</a>
+                    <form class="inline" method="post"
+                          th:action="@{/admin/categories/{id}/delete(id=${category.id})}"
+                          onsubmit="return confirm('Delete this category? Products in it will need reassigning first.');">
+                        <button type="submit" class="btn btn-small btn-danger">Delete</button>
+                    </form>
+                </td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(categories)}">
+                <td colspan="4">No categories yet.</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+</body>
+</html>

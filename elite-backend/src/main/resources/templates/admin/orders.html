@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Orders | Elite Medical</title>
+    <link rel="stylesheet" th:href="@{/css/admin.css}">
+</head>
+<body>
+<div th:replace="~{admin/fragments/nav :: nav}"></div>
+<main class="container">
+    <h1>Orders</h1>
+    <p>Contact the customer to agree delivery and payment before confirming. Confirmation deducts stock. Cancelling a confirmed order returns stock.</p>
+    <p class="alert alert-success" th:if="${successMessage}" th:text="${successMessage}"></p>
+    <p class="alert alert-error" th:if="${errorMessage}" th:text="${errorMessage}"></p>
+    <p th:if="${orders.empty}">No orders on this page.</p>
+    <section class="card" th:each="order : ${orders}">
+        <h2 th:text="|${order.customerName} · ${order.status}|"></h2>
+        <p th:text="|${order.createdAt} · ${order.reference}|"></p>
+        <p th:text="|${order.phone} · ${order.email}|"></p>
+        <p th:text="${order.deliveryAddress}"></p>
+        <table>
+            <thead><tr><th>Product</th><th>Quantity</th><th>Unit price (RWF)</th></tr></thead>
+            <tbody><tr th:each="line : ${order.lines}">
+                <td th:text="${line.name}"></td><td th:text="${line.quantity}"></td><td th:text="${line.unitRwf}"></td>
+            </tr></tbody>
+        </table>
+        <p><strong th:text="|Subtotal: ${order.totalRwf} RWF|"></strong></p>
+        <form method="post" th:action="@{/admin/orders/{ref}(ref=${order.reference})}"
+              th:if="${order.status == 'PENDING' or order.status == 'CONFIRMED'}">
+            <button type="submit" class="btn btn-primary" name="status" value="CONFIRMED" th:if="${order.status == 'PENDING'}">Confirm order</button>
+            <button type="submit" class="btn btn-primary" name="status" value="FULFILLED" th:if="${order.status == 'CONFIRMED'}">Mark fulfilled</button>
+            <button type="submit" class="btn btn-danger" name="status" value="CANCELLED" onclick="return confirm('Cancel this order?')">Cancel order</button>
+        </form>
+    </section>
+    <a th:if="${page > 0}" th:href="@{/admin/orders(page=${page - 1})}">Previous</a>
+    <a th:if="${orders.size() == 25}" th:href="@{/admin/orders(page=${page + 1})}">Next</a>
+</main>
+</body>
+</html>

@@ -1,0 +1,76 @@
+plugins {
+	id 'java'
+	id 'org.springframework.boot' version '3.3.2'
+	id 'io.spring.dependency-management' version '1.1.6'
+}
+
+group = 'com.elitemedical'
+version = '0.0.1-SNAPSHOT'
+
+java {
+	toolchain {
+		languageVersion = JavaLanguageVersion.of(17)
+	}
+}
+
+repositories {
+	mavenCentral()
+}
+
+dependencies {
+	// Core web + MVC (REST controllers + Thymeleaf admin pages)
+	implementation 'org.springframework.boot:spring-boot-starter-web'
+	implementation 'org.springframework.boot:spring-boot-starter-thymeleaf'
+
+	// Persistence
+	implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
+
+	// Validation (@Valid, Bean Validation annotations)
+	implementation 'org.springframework.boot:spring-boot-starter-validation'
+
+	// Security (admin panel login only)
+	implementation 'org.springframework.boot:spring-boot-starter-security'
+
+	// Adds sec: dialect to Thymeleaf so templates can show logged-in username / logout form
+	implementation 'org.thymeleaf.extras:thymeleaf-extras-springsecurity6'
+
+	// Email notifications for new quote requests
+	implementation 'org.springframework.boot:spring-boot-starter-mail'
+
+	// Schema migrations - flyway-database-postgresql is required separately from
+	// flyway-core as of Flyway 10 (bundled with Spring Boot 3.3+); H2 needs no extra module.
+	implementation 'org.flywaydb:flyway-core'
+	implementation 'org.flywaydb:flyway-database-postgresql'
+
+	// Auto-generated OpenAPI docs + Swagger UI for the public API, so a frontend
+	// developer (e.g. building the React site) can see exactly what's available.
+	// Pinned to 2.6.0, not the newest 2.x - later 2.7.x/2.8.x releases reference a
+	// Spring Framework class (LiteWebJarsResourceResolver) only added in Spring 6.2 /
+	// Spring Boot 3.4, which doesn't exist in this project's Spring Boot 3.3.2.
+	implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:2.6.0'
+
+	// Health/info endpoints for uptime checks and basic monitoring.
+	implementation 'org.springframework.boot:spring-boot-starter-actuator'
+
+	// Databases: H2 for local dev/testing, PostgreSQL for production
+	runtimeOnly 'com.h2database:h2'
+	runtimeOnly 'org.postgresql:postgresql'
+
+	testImplementation 'org.springframework.boot:spring-boot-starter-test'
+	testImplementation 'org.springframework.security:spring-security-test'
+	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+tasks.named('test') {
+	useJUnitPlatform()
+}
+
+// Populates /actuator/info with the app name/version at build time.
+springBoot {
+	buildInfo()
+}
+
+// Retain local catalogue edits and orders between runs. Tests keep an in-memory database.
+tasks.named('bootRun') {
+    systemProperty 'elitemedical.local-db', 'file:./data/elite'
+}

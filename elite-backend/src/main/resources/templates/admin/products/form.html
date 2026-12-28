@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${isEdit} ? 'Edit Product - Elite Medical Admin' : 'New Product - Elite Medical Admin'">
+        Product - Elite Medical Admin
+    </title>
+    <link rel="stylesheet" th:href="@{/css/admin.css}">
+</head>
+<body>
+<div th:replace="~{admin/fragments/nav :: nav}"></div>
+
+<div class="container">
+    <h1 th:text="${isEdit} ? 'Edit product' : 'New product'">Product</h1>
+
+    <div class="card">
+        <form method="post" enctype="multipart/form-data" th:object="${productRequest}"
+              th:action="${isEdit} ? @{/admin/products/{id}(id=${productId})} : @{/admin/products}">
+
+            <input type="hidden" th:field="*{version}">
+            <div class="error-text" th:if="${#fields.hasErrors('*')}" th:errors="*{all}"></div>
+            <div class="form-group">
+                <label for="priceRwf">Price in RWF per unit</label>
+                <input type="number" min="1" max="10000000000" step="1" th:field="*{priceRwf}">
+                <label for="stock">Available units</label>
+                <input type="number" min="0" step="1" th:field="*{stock}">
+                <p>Set both values and select In stock to allow checkout. Leave price blank for quote-only products.</p>
+            </div>
+            <div class="form-group">
+                <label for="name">Name</label>
+                <input type="text" id="name" th:field="*{name}">
+                <div class="error-text" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></div>
+            </div>
+
+            <div class="form-group">
+                <label for="description">Description</label>
+                <textarea id="description" th:field="*{description}"></textarea>
+            </div>
+
+            <div class="form-group">
+                <label for="categoryId">Category</label>
+                <select id="categoryId" th:field="*{categoryId}">
+                    <option value="">-- Select a category --</option>
+                    <option th:each="category : ${categories}"
+                            th:value="${category.id}"
+                            th:text="${category.name}"></option>
+                </select>
+                <div class="error-text" th:if="${#fields.hasErrors('categoryId')}" th:errors="*{categoryId}"></div>
+            </div>
+
+            <div class="form-group">
+                <label for="availability">Availability</label>
+                <select id="availability" th:field="*{availability}">
+                    <option value="">-- Select availability --</option>
+                    <option value="IN_STOCK">In stock</option>
+                    <option value="ORDER_ON_REQUEST">Order on request</option>
+                </select>
+                <div class="error-text" th:if="${#fields.hasErrors('availability')}" th:errors="*{availability}"></div>
+            </div>
+
+            <div class="form-group">
+                <label for="certification">Certification</label>
+                <input type="text" id="certification" th:field="*{certification}" placeholder="e.g. FDA Approved, CE Marked">
+            </div>
+
+            <div class="form-group">
+                <label for="imageUrl">Image URL</label>
+                <input type="text" id="imageUrl" th:field="*{imageUrl}" placeholder="https://... or leave blank and upload a file below">
+                <img th:if="*{imageUrl}" th:src="@{*{imageUrl}}" alt="Current product image" style="max-width:160px;display:block;margin-top:0.5rem;">
+            </div>
+
+            <div class="form-group">
+                <label for="imageFile">Or upload an image (jpg, png, webp, gif)</label>
+                <input type="file" id="imageFile" name="imageFile" accept=".jpg,.jpeg,.png,.webp,.gif">
+            </div>
+
+            <div class="form-group">
+                <label for="specSheetUrl">Spec sheet URL (optional)</label>
+                <input type="text" id="specSheetUrl" th:field="*{specSheetUrl}" placeholder="https://... or leave blank and upload a file below">
+            </div>
+
+            <div class="form-group">
+                <label for="specSheetFile">Or upload a spec sheet (PDF)</label>
+                <input type="file" id="specSheetFile" name="specSheetFile" accept=".pdf">
+            </div>
+
+            <button type="submit" class="btn" th:text="${isEdit} ? 'Save changes' : 'Create product'"></button>
+            <a class="btn btn-secondary" th:href="@{/admin/products}">Cancel</a>
+        </form>
+    </div>
+</div>
+</body>
+</html>

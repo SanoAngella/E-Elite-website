@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Quote Requests - Elite Medical Admin</title>
+    <link rel="stylesheet" th:href="@{/css/admin.css}">
+</head>
+<body>
+<div th:replace="~{admin/fragments/nav :: nav}"></div>
+
+<div class="container">
+    <div class="alert alert-success" th:if="${successMessage}" th:text="${successMessage}"></div>
+
+    <h1>Quote requests</h1>
+
+    <div class="card">
+        <table>
+            <thead>
+            <tr>
+                <th>Received</th>
+                <th>Customer</th>
+                <th>Product</th>
+                <th>Qty</th>
+                <th>Contact</th>
+                <th>Message</th>
+                <th>Status</th>
+                <th></th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="quoteRequest : ${quoteRequests}">
+                <td th:text="${#temporals.format(quoteRequest.createdAt, 'dd MMM yyyy HH:mm')}">01 Jan 2026</td>
+                <td>
+                    <div th:text="${quoteRequest.customerName}">Customer name</div>
+                    <div th:if="${quoteRequest.organizationName}" th:text="${quoteRequest.organizationName}"
+                         style="font-size:0.85rem;color:#6b7280;"></div>
+                </td>
+                <td th:text="${quoteRequest.product != null ? quoteRequest.product.name : 'General inquiry'}">Product</td>
+                <td th:text="${quoteRequest.quantity}">1</td>
+                <td>
+                    <div th:text="${quoteRequest.email}">email@example.com</div>
+                    <div th:text="${quoteRequest.phone}">+250...</div>
+                </td>
+                <td th:text="${quoteRequest.message}" style="max-width:220px;">Message</td>
+                <td>
+                    <span class="badge"
+                          th:classappend="${quoteRequest.status.name() == 'NEW'} ? 'badge-new' : (${quoteRequest.status.name() == 'CONTACTED'} ? 'badge-contacted' : 'badge-closed')"
+                          th:text="${quoteRequest.status}">NEW</span>
+                </td>
+                <td>
+                    <form method="post" class="inline" th:action="@{/admin/quote-requests/{id}/status(id=${quoteRequest.id})}">
+                        <select name="status" onchange="this.form.submit()">
+                            <option th:each="s : ${statuses}" th:value="${s}" th:text="${s}"
+                                    th:selected="${s == quoteRequest.status}"></option>
+                        </select>
+                    </form>
+                </td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(quoteRequests)}">
+                <td colspan="8">No quote requests yet.</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+</body>
+</html>
