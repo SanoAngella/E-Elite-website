@@ -1,0 +1,31 @@
+.section {
+  padding-block: var(--space-9);
+  min-height: 55vh;
+  display: flex;
+  align-items: center;
+}
+
+.inner {
+  max-width: 44ch;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+.code {
+  font-family: var(--font-heading);
+  font-size: 3rem;
+  font-weight: 800;
+  color: var(--color-primary-soft);
+}
+
+.inner h1 {
+  font-size: 1.6rem;
+  color: var(--color-primary-dark);
+}
+
+.inner p {
+  color: var(--color-text-muted);
+  margin-bottom: var(--space-3);
+}

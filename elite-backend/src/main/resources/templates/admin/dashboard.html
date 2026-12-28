@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Dashboard - Elite Medical Admin</title>
+    <link rel="stylesheet" th:href="@{/css/admin.css}">
+</head>
+<body>
+<div th:replace="~{admin/fragments/nav :: nav}"></div>
+
+<div class="container">
+    <div class="alert alert-error" th:if="${errorMessage}" th:text="${errorMessage}"></div>
+
+    <h1>Dashboard</h1>
+
+    <div class="card stats">
+        <a class="stat" th:href="@{/admin/orders}"><div class="value" th:text="${pendingOrders}"></div>Orders awaiting confirmation</a>
+        <div class="stat">
+            <div class="value" th:text="${totalProducts}">0</div>
+            <div>Products</div>
+        </div>
+        <div class="stat">
+            <div class="value" th:text="${totalCategories}">0</div>
+            <div>Categories</div>
+        </div>
+        <div class="stat">
+            <div class="value" th:text="${newQuoteRequests}">0</div>
+            <div>New quote requests</div>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>Quick links</h2>
+        <p><a th:href="@{/admin/products}">Manage products</a></p>
+        <p><a th:href="@{/admin/categories}">Manage categories</a></p>
+        <p><a th:href="@{/admin/quote-requests}">View quote requests</a></p>
+    </div>
+</div>
+</body>
+</html>

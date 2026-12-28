@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Products - Elite Medical Admin</title>
+    <link rel="stylesheet" th:href="@{/css/admin.css}">
+</head>
+<body>
+<div th:replace="~{admin/fragments/nav :: nav}"></div>
+
+<div class="container">
+    <div class="alert alert-success" th:if="${successMessage}" th:text="${successMessage}"></div>
+
+    <div class="alert alert-error" th:if="${errorMessage}" th:text="${errorMessage}"></div>
+    <div class="page-header">
+        <h1>Products</h1>
+        <a class="btn" th:href="@{/admin/products/new}">+ New product</a>
+    </div>
+
+    <div class="card">
+        <table>
+            <thead>
+            <tr>
+                <th>Name</th>
+                <th>Category</th>
+                <th>Availability</th><th>Price (RWF)</th><th>Stock</th>
+                <th>Certification</th>
+                <th></th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="product : ${products}">
+                <td th:text="${product.name}">Product name</td>
+                <td th:text="${product.category != null ? product.category.name : '-'}">Category</td>
+                <td th:text="${product.availability}">IN_STOCK</td>
+                <td th:text="${product.priceRwf ?: 'Quote'}"></td><td th:text="${product.stock ?: '—'}"></td>
+                <td th:text="${product.certification}">CE Marked</td>
+                <td>
+                    <a class="btn btn-small" th:href="@{/admin/products/{id}/edit(id=${product.id})}">Edit</a>
+                    <form class="inline" method="post"
+                          th:action="@{/admin/products/{id}/delete(id=${product.id})}"
+                          onsubmit="return confirm('Delete this product?');">
+                        <button type="submit" class="btn btn-small btn-danger">Delete</button>
+                    </form>
+                </td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(products)}">
+                <td colspan="7">No products yet.</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+</body>
+</html>

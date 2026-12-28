@@ -1,0 +1,587 @@
+@import "@fontsource-variable/outfit/index.css";
+@import "@fontsource-variable/inter/index.css";
+:root {
+  --color-primary: #1e395c;
+  --color-accent: #507c81;
+  --color-text: #303030;
+  --color-bg-soft: #f5f6f7;
+  --font-heading: "Outfit Variable", sans-serif;
+  --font-body: "Inter Variable", sans-serif;
+  --navy: var(--color-primary);
+  --teal: var(--color-accent);
+  --fog: var(--color-bg-soft);
+  --gap: clamp(54px, 7vw, 100px);
+}
+body {
+  font-size: 14px;
+}
+button,
+summary {
+  cursor: pointer;
+}
+button {
+  color: inherit;
+}
+h2 {
+  font-size: clamp(29px, 2.8vw, 40px);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+h3 {
+  font-size: 24px;
+  font-weight: 600;
+}
+.frame {
+  width: min(1200px, 90%);
+  margin-inline: auto;
+}
+.row,
+.store a,
+.benefits a,
+.partnerships span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.push {
+  margin-left: auto;
+}
+.center {
+  text-align: center;
+}
+.block {
+  margin-top: var(--gap);
+}
+.pill,
+.round {
+  background: var(--navy);
+  color: white;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 99px;
+  border: 1px solid transparent;
+  transition: 0.2s;
+}
+.pill {
+  text-transform: uppercase;
+  min-width: min(188px, 100%);
+  padding: 12px 24px;
+  font: 600 14px/1.5 var(--font-heading);
+  text-align: center;
+}
+.white,
+.outline {
+  color: var(--navy);
+  background: white;
+}
+.outline {
+  border-color: var(--navy);
+  background: transparent;
+}
+.middle {
+  width: fit-content;
+  display: flex;
+  margin: 44px auto 0;
+}
+.round {
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  flex-shrink: 0;
+}
+.round svg {
+  width: 18px;
+}
+.pill:hover,
+.round:hover,
+.catalogCard:hover .outline {
+  background: var(--teal);
+  color: white;
+  border-color: var(--teal);
+}
+.utility {
+  color: white;
+  background: var(--teal);
+  text-align: center;
+}
+.utility .row,
+.store nav .row {
+  min-height: 35px;
+  gap: 32px;
+}
+.utility .push {
+  gap: 6px;
+}
+/* Keep the search and navigation visible after the contact strip scrolls away. */
+.store {
+  position: sticky;
+  top: -35px;
+  z-index: 20;
+  box-shadow: 0 3px 12px #11294015;
+}
+html {
+  scroll-padding-top: 132px;
+}
+.navEnquiry {
+  font-weight: 700;
+}
+.store svg {
+  width: 19px;
+  height: 19px;
+}
+.store a:hover,
+.storeFoot a:hover {
+  text-decoration: underline;
+}
+.mast,
+.store.home nav,
+.storeFoot {
+  background: var(--navy);
+  color: white;
+}
+.home .mast,
+.store nav {
+  background: #f7f7f7;
+  color: #233955;
+}
+.mast > .row {
+  display: grid;
+  grid-template-columns: 1fr minmax(330px, 43.6%) 1fr;
+  width: min(96.4%, 1388px);
+  margin: auto;
+  height: 73px;
+}
+.wordmark {
+  width: 286px;
+}
+.mast form {
+  position: relative;
+}
+.mast input,
+.shop input[type="search"],
+.shop select {
+  height: 46px;
+  background: #f7f7f7;
+  border: 1px solid #c5c6cf;
+  border-radius: 30px;
+  width: 100%;
+  padding: 0 60px 0 24px;
+  color: #303030;
+  font-size: 15px;
+}
+.mast button {
+  position: absolute;
+  right: 13px;
+  top: 0;
+  width: 46px;
+  height: 46px;
+  background: none;
+  border: 0;
+}
+.mast button span {
+  display: block;
+  width: 16px;
+  height: 16px;
+  border: 2px solid #6c7280;
+  border-radius: 50%;
+  margin: 0 auto 4px;
+  position: relative;
+}
+.mast button span:after {
+  content: "";
+  position: absolute;
+  top: 14px;
+  left: 11px;
+  width: 9px;
+  height: 2px;
+  background: #6c7280;
+  transform: rotate(45deg);
+}
+.actions {
+  justify-self: end;
+  gap: 24px;
+}
+.store nav .row {
+  min-height: 41px;
+  overflow: auto;
+  white-space: nowrap;
+  scrollbar-width: none;
+}
+.hero {
+  background: #2c3545 url(/media/slate.jpg) repeat-y left center/44% auto;
+  position: relative;
+  isolation: isolate;
+  color: white;
+  display: grid;
+  align-items: center;
+  min-height: clamp(465px, 34.375vw, 670px);
+}
+.hero:before {
+  content: "";
+  position: absolute;
+  inset: 0 0 0 41.9%;
+  background: url(/media/hero.jpg) center/cover;
+  z-index: -1;
+  mask-image: linear-gradient(90deg, transparent, black 4%);
+}
+.hero h1,
+.banner h1 {
+  color: white;
+  font-size: clamp(38px, 3.34vw, 58px);
+  line-height: 1.19;
+}
+.hero p {
+  max-width: min(490px, 44%);
+  font-size: 16px;
+  font-weight: 550;
+  margin: 26px 0 24px;
+}
+.hero .pill {
+  min-width: 198px;
+}
+.benefits {
+  color: white;
+  background: #6b7280;
+  font-size: 16px;
+  font-weight: 550;
+}
+.benefits .frame {
+  justify-content: space-between;
+  min-height: 63px;
+}
+.benefits svg {
+  width: 36px;
+  height: 36px;
+  stroke-width: 1.25;
+}
+.promotions,
+.mosaic,
+.audiences,
+.split,
+.shelf,
+.partnerships,
+.listing,
+.tiles {
+  display: grid;
+  gap: 17px;
+}
+.promotions {
+  margin-top: 86px;
+  grid-template-columns: 2fr 1fr;
+}
+.tile {
+  display: flex;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: 20px;
+  padding: 24px;
+  color: white;
+  background: #263444;
+  font: 600 26px/1.25 var(--font-heading);
+}
+.tile img,
+.tile:after {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: -2;
+  transition: transform 0.35s;
+}
+.tile:after {
+  content: "";
+  background: linear-gradient(#0005, transparent 65%);
+  z-index: -1;
+}
+.tile:hover img {
+  transform: scale(1.04);
+}
+.promotions .tile,
+.audiences .tile {
+  align-items: end;
+}
+.promotions .tile:after,
+.audiences .tile:after {
+  background: linear-gradient(transparent 46%, #0009);
+}
+.promotions .tile {
+  font-size: 40px;
+  padding: 36px;
+}
+.promotions .round {
+  margin-left: auto;
+  background: white;
+  color: var(--navy);
+}
+.quick {
+  background: var(--navy);
+  color: white;
+  border-radius: 20px;
+  padding: 33px 28px;
+  min-height: 406px;
+}
+.quick h3 {
+  color: white;
+  line-height: 1.25;
+}
+.enquiry form {
+  margin-top: 20px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+.enquiry input,
+.enquiry textarea {
+  display: block;
+  width: 100%;
+  padding: 12px 14px;
+  background: var(--fog);
+  border: 1px solid transparent;
+  margin-top: 8px;
+  min-height: 44px;
+  border-radius: 5px;
+  color: inherit;
+}
+.enquiry textarea {
+  min-height: 140px;
+  resize: vertical;
+}
+.full {
+  grid-column: 1/-1;
+}
+
+.quick p {
+  margin: 14px 0 18px;
+}
+.quickLink {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 0;
+  border-bottom: 1px solid #ffffff44;
+}
+.quick .pill {
+  margin-top: 24px;
+  width: 100%;
+}
+.quickLink:hover,
+.benefits a:hover,
+.textLink {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.textLink {
+  font-weight: 600;
+}
+
+.promotions + .block {
+  margin-top: 80px;
+}
+.shelfHeading,
+.block > .center {
+  margin-bottom: 42px;
+}
+.shelfHeading .round:first-child {
+  background: #6b7280;
+}
+.shelf {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.catalogCard {
+  background: var(--fog);
+  border-radius: 20px;
+  padding: 16px;
+  min-height: 481px;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid transparent;
+  overflow-wrap: anywhere;
+}
+.catalogCard:hover {
+  border-color: var(--teal);
+}
+.catalogCard small {
+  color: #426d71;
+  font-size: 13px;
+}
+.productPic {
+  height: 207px;
+  display: grid;
+  place-items: center;
+  margin-bottom: 12px;
+}
+.productPic img,
+.zoom img {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  object-fit: contain;
+  object-position: center;
+}
+.catalogCard h3 {
+  font: 500 16px/1.4 var(--font-body);
+}
+.catalogCard p,
+.cost {
+  color: #646b78;
+  margin: 6px 0;
+  font-size: 14px;
+}
+.cost {
+  margin-top: auto;
+  margin-bottom: 22px;
+}
+.cost strong {
+  display: block;
+  color: #303030;
+  font-size: 22px;
+  font-weight: 550;
+}
+.catalogCard .pill {
+  min-width: 0;
+  padding: 10px 4px;
+}
+.mosaic {
+  grid-template-columns: repeat(12, 1fr);
+  grid-template-rows: 233px 377px;
+}
+.mosaic > a {
+  grid-column: span 3;
+}
+.mosaic > a:nth-child(5) {
+  grid-column: span 4;
+}
+.solution {
+  grid-column: span 8;
+  padding: 36px;
+  background: #3a4653;
+}
+.solution img {
+  left: auto;
+  width: 72%;
+}
+.solution:after {
+  background: linear-gradient(90deg, #424952 28%, transparent 73%);
+}
+.solution > div {
+  max-width: 350px;
+}
+.solution h3 {
+  font-size: 28px;
+  color: white;
+}
+.solution p {
+  font: 400 16px/1.6 var(--font-body);
+  margin: 18px 0;
+}
+.partnerships {
+  grid-template-columns: 36% 41% 23%;
+  width: min(97%, 1396px);
+  margin: var(--gap) auto 0;
+  gap: 0;
+  overflow: hidden;
+  border-radius: 20px;
+  color: white;
+  background: var(--teal);
+}
+.partnerships > div {
+  padding: 42px 12%;
+  min-height: 610px;
+  background:
+    linear-gradient(#507c81de, #507c81de),
+    url(/media/collection7.jpg) center/cover;
+}
+.partnerships > div:nth-child(2) {
+  background: var(--navy) url(/media/hand.jpg) bottom center/auto 49% no-repeat;
+}
+.partnerships > div:last-child {
+  background: var(--teal) url(/media/instruments.jpg) right bottom/auto 48%
+    no-repeat;
+}
+.partnerships h2,
+.story h2 {
+  color: white;
+  line-height: 1.25;
+  margin-bottom: 24px;
+}
+.partnerships p {
+  margin-bottom: 24px;
+}
+.partnerships span {
+  margin-bottom: 10px;
+}
+.audiences {
+  grid-template-columns: 1.8fr 1fr;
+  grid-template-rows: repeat(2, 295px);
+}
+.audiences .tile:first-child {
+  grid-row: span 2;
+}
+.split {
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: 7%;
+}
+.split img,
+.tiles img,
+.article img {
+  width: 100%;
+  border-radius: 20px;
+}
+.split p,
+.article p,
+.contact p,
+.story p {
+  margin: 18px 0;
+  line-height: 1.7;
+}
+.split ul {
+  list-style: disc;
+  margin: 12px 22px;
+  line-height: 2;
+}
+
+.storeFoot {
+  margin-top: var(--gap);
+}
+.storeFoot .utility {
+  padding: 13px 10px;
+}
+.footLinks {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 40px;
+  padding: 70px 0 105px;
+}
+.footLinks h3 {
+  font: 500 16px var(--font-body);
+  color: #bfccdc;
+  margin-bottom: 22px;
+}
+.footLinks a {
+  display: block;
+  margin: 11px 0;
+}
+.footBase {
+  border-top: 1px solid #ffffff30;
+  padding: 18px 0 36px;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.notice {
+  margin-top: 32px;
+  color: #545c6b;
+}
+.notice button {
+  border: 0;
+  background: none;
+  text-decoration: underline;
+}
+
+.catalogCard button.pill {
+  width: 100%;
+}

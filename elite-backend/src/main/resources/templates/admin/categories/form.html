@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${isEdit} ? 'Edit Category - Elite Medical Admin' : 'New Category - Elite Medical Admin'">
+        Category - Elite Medical Admin
+    </title>
+    <link rel="stylesheet" th:href="@{/css/admin.css}">
+</head>
+<body>
+<div th:replace="~{admin/fragments/nav :: nav}"></div>
+
+<div class="container">
+    <h1 th:text="${isEdit} ? 'Edit category' : 'New category'">Category</h1>
+
+    <div class="card">
+        <form method="post" th:object="${categoryRequest}"
+              th:action="${isEdit} ? @{/admin/categories/{id}(id=${categoryId})} : @{/admin/categories}">
+
+            <div class="form-group">
+                <label for="name">Name</label>
+                <input type="text" id="name" th:field="*{name}">
+                <div class="error-text" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></div>
+            </div>
+
+            <div class="form-group">
+                <label for="slug">Slug</label>
+                <input type="text" id="slug" th:field="*{slug}" placeholder="e.g. imaging-and-diagnostics">
+                <div class="error-text" th:if="${#fields.hasErrors('slug')}" th:errors="*{slug}"></div>
+            </div>
+
+            <div class="form-group">
+                <label for="description">Description</label>
+                <textarea id="description" th:field="*{description}"></textarea>
+            </div>
+
+            <button type="submit" class="btn" th:text="${isEdit} ? 'Save changes' : 'Create category'"></button>
+            <a class="btn btn-secondary" th:href="@{/admin/categories}">Cancel</a>
+        </form>
+    </div>
+</div>
+</body>
+</html>

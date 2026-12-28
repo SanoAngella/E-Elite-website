@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin Accounts - Elite Medical Admin</title>
+    <link rel="stylesheet" th:href="@{/css/admin.css}">
+</head>
+<body>
+<div th:replace="~{admin/fragments/nav :: nav}"></div>
+
+<div class="container">
+    <div class="alert alert-success" th:if="${successMessage}" th:text="${successMessage}"></div>
+    <div class="alert alert-error" th:if="${errorMessage}" th:text="${errorMessage}"></div>
+
+    <div class="page-header">
+        <h1>Admin accounts</h1>
+        <a class="btn" th:href="@{/admin/admins/new}">+ New admin</a>
+    </div>
+
+    <div class="card">
+        <table>
+            <thead>
+            <tr>
+                <th>Username</th>
+                <th>Role</th>
+                <th></th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="admin : ${admins}">
+                <td th:text="${admin.username}">username</td>
+                <td th:text="${admin.role}">ADMIN</td>
+                <td>
+                    <span th:if="${admin.username == currentUsername}" style="color:#6b7280;font-size:0.85rem;">(you)</span>
+                    <form th:unless="${admin.username == currentUsername}" class="inline" method="post"
+                          th:action="@{/admin/admins/{id}/delete(id=${admin.id})}"
+                          onsubmit="return confirm('Delete this admin account?');">
+                        <button type="submit" class="btn btn-small btn-danger">Delete</button>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+</body>
+</html>

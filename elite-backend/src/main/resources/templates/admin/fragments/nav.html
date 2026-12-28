@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<body>
+<!-- Shared navigation bar, pulled into every admin page with th:replace. -->
+<nav class="navbar" th:fragment="nav">
+    <div class="navbar-brand">Elite Medical Admin</div>
+    <div class="navbar-links">
+        <a th:href="@{/admin/dashboard}">Dashboard</a>
+        <a th:href="@{/admin/products}">Products</a>
+        <a th:href="@{/admin/categories}">Categories</a>
+        <a th:href="@{/admin/orders}">Orders</a>
+        <a th:href="@{/admin/quote-requests}">Quote Requests</a>
+        <a th:href="@{/admin/admins}">Admins</a>
+    </div>
+    <div class="navbar-user">
+        <a th:href="@{/admin/account/password}" style="color:#ffffff;" sec:authentication="name">username</a>
+        <form th:action="@{/admin/logout}" method="post" class="inline">
+            <button type="submit">Logout</button>
+        </form>
+    </div>
+</nav>
+</body>
+</html>

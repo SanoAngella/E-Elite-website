@@ -1,0 +1,33 @@
+HELP.md
+.gradle
+build/
+!gradle/wrapper/gradle-wrapper.jar
+!**/src/main/**/build/
+!**/src/test/**/build/
+
+### IDE ###
+.idea
+*.iws
+*.iml
+*.ipr
+out/
+!**/src/main/**/out/
+!**/src/test/**/out/
+.vscode/
+
+### Logs / OS ###
+*.log
+.DS_Store
+Thumbs.db
+
+### Locally uploaded files (see elitemedical.storage.location) ###
+/uploads/
+
+/data/
+
+/bin/
+.env*
+*.mv.db
+*.trace.db
+*.jks
+*.p12

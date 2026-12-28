@@ -1,0 +1,61 @@
+.header {
+  position: relative;
+  isolation: isolate;
+  padding-block: var(--space-7) var(--space-8);
+  background-color: var(--color-primary-dark);
+  background-size: cover;
+  background-position: center;
+}
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    100deg,
+    rgba(8, 47, 87, 0.93) 0%,
+    rgba(12, 68, 124, 0.86) 55%,
+    rgba(11, 86, 67, 0.82) 100%
+  );
+  z-index: -1;
+}
+
+.content h1 {
+  color: #fff;
+  font-size: clamp(1.7rem, 3.2vw, 2.4rem);
+}
+
+.content p {
+  color: rgba(255, 255, 255, 0.8);
+  margin-top: var(--space-3);
+  max-width: 60ch;
+  font-size: 1rem;
+}
+
+.crumbs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: var(--space-4);
+  font-size: 0.82rem;
+  color: rgba(255, 255, 255, 0.65);
+}
+
+.crumbs a {
+  color: rgba(255, 255, 255, 0.85);
+  font-weight: 500;
+}
+
+.crumbs a:hover {
+  color: #fff;
+}
+
+.crumbs span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.sep {
+  color: rgba(255, 255, 255, 0.45);
+}
