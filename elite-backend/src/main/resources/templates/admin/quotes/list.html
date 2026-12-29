@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <title>Quote Requests - Elite Medical Admin</title>
     <link rel="stylesheet" th:href="@{/css/admin.css}">
+    <script defer th:src="@{/js/admin.js}"></script>
 </head>
 <body>
 <div th:replace="~{admin/fragments/nav :: nav}"></div>
@@ -49,7 +50,7 @@
                 </td>
                 <td>
                     <form method="post" class="inline" th:action="@{/admin/quote-requests/{id}/status(id=${quoteRequest.id})}">
-                        <select name="status" onchange="this.form.submit()">
+                        <select name="status" data-submit-on-change>
                             <option th:each="s : ${statuses}" th:value="${s}" th:text="${s}"
                                     th:selected="${s == quoteRequest.status}"></option>
                         </select>

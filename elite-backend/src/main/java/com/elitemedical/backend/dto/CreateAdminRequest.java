@@ -9,10 +9,12 @@ import jakarta.validation.constraints.Size;
 public class CreateAdminRequest {
 
     @NotBlank(message = "Username is required")
+    @jakarta.validation.constraints.Pattern(regexp = "[A-Za-z0-9._-]{1,64}",
+            message = "Use up to 64 letters, digits, periods, underscores or hyphens")
     private String username;
 
     @NotBlank(message = "Password is required")
-    @Size(min = 8, message = "Password must be at least 8 characters")
+    @Size(min = 16, max = 72, message = "Password must be 16 or more characters, up to 72 bytes")
     private String password;
 
     @NotBlank(message = "Please confirm the password")
@@ -43,5 +45,10 @@ public class CreateAdminRequest {
 
     public void setConfirmPassword(String confirmPassword) {
         this.confirmPassword = confirmPassword;
+    }
+
+    @jakarta.validation.constraints.AssertTrue(message = "Password exceeds 72 UTF-8 bytes")
+    public boolean isPasswordSizeValid() {
+        return password == null || password.getBytes(java.nio.charset.StandardCharsets.UTF_8).length <= 72;
     }
 }

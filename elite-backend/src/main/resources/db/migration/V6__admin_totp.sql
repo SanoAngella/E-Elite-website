@@ -1,0 +1,1 @@
+ALTER TABLE admin_users ADD COLUMN last_totp_step BIGINT DEFAULT -1 NOT NULL;

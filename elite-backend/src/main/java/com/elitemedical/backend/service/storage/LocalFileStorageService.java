@@ -11,7 +11,11 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.Set;
-import java.nio.charset.StandardCharsets;
+import org.apache.pdfbox.Loader;
+import org.apache.pdfbox.cos.*;
+import java.util.ArrayDeque;
+import java.util.Collections;
+import java.util.IdentityHashMap;
 import javax.imageio.ImageIO;
 import java.util.UUID;
 
@@ -78,13 +82,8 @@ public class LocalFileStorageService implements StorageService {
             throw new FileStorageException("Select an image for a product photo and a PDF for a specification sheet.");
         }
         try (var stream = file.getInputStream()) {
-            if (sheet || ext.equals("webp")) {
-                byte[] header = stream.readNBytes(16);
-                String signature = new String(header, StandardCharsets.ISO_8859_1);
-                boolean valid = sheet ? signature.startsWith("%PDF-")
-                        : signature.startsWith("RIFF") && signature.startsWith("WEBPVP8", 8)
-                            && file.getSize() > 24;
-                if (!valid) throw new FileStorageException("Invalid file header.");
+            if (sheet) {
+                validatePdf(stream.readAllBytes());
                 return;
             }
             try (var input = ImageIO.createImageInputStream(stream)) {
@@ -104,8 +103,45 @@ public class LocalFileStorageService implements StorageService {
                     reader.dispose();
                 }
             }
-        } catch (IOException e) {
+        } catch (FileStorageException e) {
+            throw e;
+        } catch (IOException | RuntimeException e) {
             throw new FileStorageException("Cannot read uploaded file.", e);
+        }
+    }
+
+    // Inspect parsed objects, including indirect references and compressed dictionaries.
+    private void validatePdf(byte[] bytes) throws IOException {
+        if (bytes.length < 5 || bytes[0] != '%' || bytes[1] != 'P' || bytes[2] != 'D'
+                || bytes[3] != 'F' || bytes[4] != '-') throw new FileStorageException("Invalid PDF.");
+        try (var pdf = Loader.loadPDF(bytes)) {
+            if (pdf.isEncrypted() || pdf.getNumberOfPages() < 1 || pdf.getNumberOfPages() > 500) {
+                throw new FileStorageException("Choose an unencrypted PDF with 1 to 500 pages.");
+            }
+            var blocked = Set.of("OpenAction", "AA", "JS", "JavaScript", "Launch", "EmbeddedFiles",
+                    "EmbeddedFile", "EF", "RichMedia", "AcroForm", "XFA", "SubmitForm", "ImportData", "GoToR");
+            var seen = Collections.newSetFromMap(new IdentityHashMap<COSBase, Boolean>());
+            var pending = new ArrayDeque<COSBase>();
+            pending.add(pdf.getDocument().getTrailer());
+            while (!pending.isEmpty()) {
+                COSBase item = pending.pop();
+                if (!seen.add(item)) continue;
+                if (seen.size() > 100000 || pending.size() > 100000) {
+                    throw new FileStorageException("PDF is too complex.");
+                }
+                if (item instanceof COSName name && blocked.contains(name.getName())) {
+                    throw new FileStorageException("Use a static PDF without actions, forms or attachments.");
+                } else if (item instanceof COSDictionary dict) {
+                    dict.entrySet().forEach(entry -> {
+                        pending.push(entry.getKey());
+                        pending.push(entry.getValue());
+                    });
+                } else if (item instanceof COSArray array) {
+                    array.forEach(pending::push);
+                } else if (item instanceof COSObject ref && ref.getObject() != null) {
+                    pending.push(ref.getObject());
+                }
+            }
         }
     }
 

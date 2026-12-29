@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <title>Products - Elite Medical Admin</title>
     <link rel="stylesheet" th:href="@{/css/admin.css}">
+    <script defer th:src="@{/js/admin.js}"></script>
 </head>
 <body>
 <div th:replace="~{admin/fragments/nav :: nav}"></div>
@@ -39,7 +40,7 @@
                     <a class="btn btn-small" th:href="@{/admin/products/{id}/edit(id=${product.id})}">Edit</a>
                     <form class="inline" method="post"
                           th:action="@{/admin/products/{id}/delete(id=${product.id})}"
-                          onsubmit="return confirm('Delete this product?');">
+                          data-confirm="Delete this product?">
                         <button type="submit" class="btn btn-small btn-danger">Delete</button>
                     </form>
                 </td>

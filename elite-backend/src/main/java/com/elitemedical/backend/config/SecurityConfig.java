@@ -4,7 +4,6 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-import org.springframework.security.config.annotation.web.configurers.HeadersConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -14,24 +13,15 @@ import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
 import java.util.List;
+import org.springframework.http.HttpMethod;
+import org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter.ReferrerPolicy;
 
-/**
- * Central security setup.
- *
- * - /api/**              public JSON API, no login required, stateless (no CSRF), CORS-enabled.
- * - /uploads/**           publicly served product images/spec sheets.
- * - /swagger-ui/**, /v3/api-docs/**  public API docs.
- * - /actuator/health      public, for uptime checks; everything else under /actuator/** is admin-only.
- * - /admin/login          the only public page of the admin panel.
- * - /admin/**             everything else under /admin requires a logged-in ADMIN.
- * - /h2-console/**        only relevant with the "local" profile; harmless otherwise.
- */
 @Configuration
 public class SecurityConfig {
 
     @Bean
     public PasswordEncoder passwordEncoder() {
-        return new BCryptPasswordEncoder();
+        return new BCryptPasswordEncoder(12);
     }
 
     /**
@@ -43,8 +33,8 @@ public class SecurityConfig {
             @Value("${elitemedical.cors.allowed-origins}") List<String> allowedOrigins) {
         CorsConfiguration configuration = new CorsConfiguration();
         configuration.setAllowedOrigins(allowedOrigins);
-        configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
-        configuration.setAllowedHeaders(List.of("*"));
+        configuration.setAllowedMethods(List.of("GET", "POST", "OPTIONS"));
+        configuration.setAllowedHeaders(List.of("Content-Type", "Accept"));
 
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
         source.registerCorsConfiguration("/api/**", configuration);
@@ -52,25 +42,37 @@ public class SecurityConfig {
     }
 
     @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http, CorsConfigurationSource corsConfigurationSource)
+    public SecurityFilterChain securityFilterChain(HttpSecurity http, AdminLogin login, CorsConfigurationSource corsConfigurationSource)
             throws Exception {
         http
+                .authenticationManager(login)
                 .cors(cors -> cors.configurationSource(corsConfigurationSource))
                 // The public API is stateless JSON consumed by a separate frontend,
                 // so it is exempt from session-based CSRF protection.
-                .csrf(csrf -> csrf.ignoringRequestMatchers("/api/**", "/h2-console/**"))
-                .headers(headers -> headers.frameOptions(HeadersConfigurer.FrameOptionsConfig::sameOrigin))
+                .csrf(csrf -> csrf.ignoringRequestMatchers("/api/orders", "/api/quote-requests"))
+                .headers(headers -> headers
+                        .frameOptions(frame -> frame.deny())
+                        .referrerPolicy(policy -> policy.policy(ReferrerPolicy.NO_REFERRER))
+                        .contentSecurityPolicy(policy -> policy.policyDirectives(
+                                "default-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; "
+                                + "form-action 'self'; img-src 'self' https: data:; style-src 'self' 'unsafe-inline'")))
+
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/", "/api/**").permitAll()
-                        .requestMatchers("/admin/login", "/css/**", "/js/**", "/images/**", "/uploads/**").permitAll()
+                        .dispatcherTypeMatchers(jakarta.servlet.DispatcherType.ERROR).permitAll()
+                        .requestMatchers(HttpMethod.GET, "/", "/api/categories", "/api/products", "/api/products/{id:[0-9]+}").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/orders", "/api/quote-requests").permitAll()
+                        .requestMatchers("/api/**").denyAll()
+                        .requestMatchers(HttpMethod.GET, "/admin/login", "/css/**", "/js/**", "/images/**",
+                                "/uploads/products/images/*", "/uploads/products/spec-sheets/*").permitAll()
                         .requestMatchers("/swagger-ui/**", "/swagger-ui.html", "/v3/api-docs/**").permitAll()
                         .requestMatchers("/actuator/health").permitAll()
                         .requestMatchers("/actuator/**").hasRole("ADMIN")
-                        .requestMatchers("/h2-console/**").permitAll()
                         .requestMatchers("/admin/**").hasRole("ADMIN")
-                        .anyRequest().authenticated()
+                        .anyRequest().denyAll()
                 )
                 .formLogin(form -> form
+                        .authenticationDetailsSource(request -> new AdminLogin.LoginDetails(
+                                request.getRemoteAddr(), request.getParameter("code")))
                         .loginPage("/admin/login")
                         .loginProcessingUrl("/admin/login")
                         .defaultSuccessUrl("/admin/dashboard", true)
@@ -78,6 +80,10 @@ public class SecurityConfig {
                         .permitAll()
                 )
                 .logout(logout -> logout
+                        .addLogoutHandler((request, response, auth) -> {
+                            if (auth != null) org.slf4j.LoggerFactory.getLogger("admin.audit")
+                                    .info("event=logout actor={}", AdminLogin.actor(auth.getName()));
+                        })
                         .logoutUrl("/admin/logout")
                         .logoutSuccessUrl("/admin/login?logout")
                         .permitAll()

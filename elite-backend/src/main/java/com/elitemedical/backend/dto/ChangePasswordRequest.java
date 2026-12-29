@@ -12,7 +12,7 @@ public class ChangePasswordRequest {
     private String currentPassword;
 
     @NotBlank(message = "New password is required")
-    @Size(min = 8, message = "Password must be at least 8 characters")
+    @Size(min = 16, max = 72, message = "Password must be 16 or more characters, up to 72 bytes")
     private String newPassword;
 
     @NotBlank(message = "Please confirm the new password")
@@ -43,5 +43,10 @@ public class ChangePasswordRequest {
 
     public void setConfirmPassword(String confirmPassword) {
         this.confirmPassword = confirmPassword;
+    }
+
+    @jakarta.validation.constraints.AssertTrue(message = "Password exceeds 72 UTF-8 bytes")
+    public boolean isPasswordSizeValid() {
+        return newPassword == null || newPassword.getBytes(java.nio.charset.StandardCharsets.UTF_8).length <= 72;
     }
 }

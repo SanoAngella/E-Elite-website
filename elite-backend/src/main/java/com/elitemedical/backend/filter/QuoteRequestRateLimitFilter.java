@@ -1,7 +1,7 @@
 package com.elitemedical.backend.filter;
 
 import com.elitemedical.backend.exception.ErrorResponse;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -18,7 +18,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.Deque;
 import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
+import com.github.benmanes.caffeine.cache.Caffeine;
 import java.util.concurrent.ConcurrentLinkedDeque;
 
 /**
@@ -41,7 +41,7 @@ public class QuoteRequestRateLimitFilter extends OncePerRequestFilter {
     private final int maxRequests;
     private final Duration window;
     private final ObjectMapper objectMapper;
-    private final Map<String, Deque<Instant>> requestTimestampsByIp = new ConcurrentHashMap<>();
+    private final Map<String, Deque<Instant>> requestTimestampsByIp;
 
     public QuoteRequestRateLimitFilter(
             @Value("${elitemedical.rate-limit.quote-requests.max-requests}") int maxRequests,
@@ -50,6 +50,8 @@ public class QuoteRequestRateLimitFilter extends OncePerRequestFilter {
         this.maxRequests = maxRequests;
         this.window = Duration.ofMinutes(windowMinutes);
         this.objectMapper = objectMapper;
+        this.requestTimestampsByIp = Caffeine.newBuilder().maximumSize(20000)
+                .expireAfterAccess(window).<String, Deque<Instant>>build().asMap();
     }
 
     @Override
@@ -60,7 +62,7 @@ public class QuoteRequestRateLimitFilter extends OncePerRequestFilter {
             return;
         }
 
-        String clientIp = request.getRemoteAddr() + ":" + request.getRequestURI();
+        String clientIp = request.getRemoteAddr() + ":" + path(request);
         if (isOverLimit(clientIp)) {
             respondTooManyRequests(response, request);
             return;
@@ -69,9 +71,13 @@ public class QuoteRequestRateLimitFilter extends OncePerRequestFilter {
         filterChain.doFilter(request, response);
     }
 
+    private String path(HttpServletRequest request) {
+        return request.getRequestURI().substring(request.getContextPath().length());
+    }
+
     private boolean isRateLimitedRequest(HttpServletRequest request) {
         return RATE_LIMITED_METHOD.equalsIgnoreCase(request.getMethod())
-                && (RATE_LIMITED_PATH.equals(request.getRequestURI()) || "/api/orders".equals(request.getRequestURI()));
+                && (RATE_LIMITED_PATH.equals(path(request)) || "/api/orders".equals(path(request)));
     }
 
     /** Records this attempt and reports whether the caller is already at the limit. */
@@ -96,7 +102,7 @@ public class QuoteRequestRateLimitFilter extends OncePerRequestFilter {
                 HttpStatus.TOO_MANY_REQUESTS.value(),
                 HttpStatus.TOO_MANY_REQUESTS.getReasonPhrase(),
                 "Too many requests from this address - please try again later.",
-                request.getRequestURI());
+                path(request));
         response.setStatus(HttpStatus.TOO_MANY_REQUESTS.value());
         response.setContentType(MediaType.APPLICATION_JSON_VALUE);
         objectMapper.writeValue(response.getWriter(), body);
