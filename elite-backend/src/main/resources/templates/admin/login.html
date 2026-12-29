@@ -13,7 +13,7 @@
 
         <!-- Spring Security appends ?error / ?logout to this same URL. -->
         <div class="alert alert-error" th:if="${param.error}">
-            Invalid username or password.
+            Login failed. Check your credentials or try again later.
         </div>
         <div class="alert alert-success" th:if="${param.logout}">
             You have been logged out.
@@ -28,6 +28,10 @@
             <div class="form-group">
                 <label for="password">Password</label>
                 <input type="password" id="password" name="password" required>
+            </div>
+            <div class="form-group" th:if="${mfa}">
+                <label for="code">Authenticator code</label>
+                <input type="text" name="code" id="code" inputmode="numeric" pattern="[0-9]{6}" autocomplete="one-time-code" required>
             </div>
             <button type="submit" class="btn">Log in</button>
         </form>

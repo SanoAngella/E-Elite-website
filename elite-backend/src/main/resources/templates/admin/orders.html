@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <title>Orders | Elite Medical</title>
     <link rel="stylesheet" th:href="@{/css/admin.css}">
+    <script defer th:src="@{/js/admin.js}"></script>
 </head>
 <body>
 <div th:replace="~{admin/fragments/nav :: nav}"></div>
@@ -29,7 +30,7 @@
               th:if="${order.status == 'PENDING' or order.status == 'CONFIRMED'}">
             <button type="submit" class="btn btn-primary" name="status" value="CONFIRMED" th:if="${order.status == 'PENDING'}">Confirm order</button>
             <button type="submit" class="btn btn-primary" name="status" value="FULFILLED" th:if="${order.status == 'CONFIRMED'}">Mark fulfilled</button>
-            <button type="submit" class="btn btn-danger" name="status" value="CANCELLED" onclick="return confirm('Cancel this order?')">Cancel order</button>
+            <button type="submit" class="btn btn-danger" name="status" value="CANCELLED" data-confirm="Cancel this order?">Cancel order</button>
         </form>
     </section>
     <a th:if="${page > 0}" th:href="@{/admin/orders(page=${page - 1})}">Previous</a>

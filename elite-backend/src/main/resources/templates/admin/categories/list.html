@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <title>Categories - Elite Medical Admin</title>
     <link rel="stylesheet" th:href="@{/css/admin.css}">
+    <script defer th:src="@{/js/admin.js}"></script>
 </head>
 <body>
 <div th:replace="~{admin/fragments/nav :: nav}"></div>
@@ -35,7 +36,7 @@
                     <a class="btn btn-small" th:href="@{/admin/categories/{id}/edit(id=${category.id})}">Edit</a>
                     <form class="inline" method="post"
                           th:action="@{/admin/categories/{id}/delete(id=${category.id})}"
-                          onsubmit="return confirm('Delete this category? Products in it will need reassigning first.');">
+                          data-confirm="Delete this category? Products in it will need reassigning first.">
                         <button type="submit" class="btn btn-small btn-danger">Delete</button>
                     </form>
                 </td>
